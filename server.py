@@ -45,7 +45,7 @@ def run_server(port):
                     leave_packet = {"type": "leave", "nick": client_dict[s]}
                     socket_dict.pop(client_dict[s])
                     client_dict.pop(s)
-                    socket_dict.pop()
+
                     leave_json = json.dumps(leave_packet).encode("utf-8")
                     header = struct.pack(">I", len(leave_json))
                     for i in read_set:

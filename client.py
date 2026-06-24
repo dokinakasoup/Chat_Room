@@ -33,7 +33,7 @@ def runner(socket):
         elif data["type"] == "leave":
             print_message(f"*** {data["nick"]} has left the chat")
         elif data["type"] == "private_chat":
-            print_message(f"DM from {data["sender"]}: {message}")
+            print_message(f"DM from {data["sender"]}: {data['message']}")
         elif data["type"] == "error_chat":
             print_message(f"{data["recv"]} has left the chat")
 
@@ -68,11 +68,23 @@ while True:
         break
 
     if command == "quit":
+        # quit_packet = {
+        #     "type" : "quit",
+        #     "nick" : f"{nick}"
+        # }
+        # quit_json = json.dumps(quit_packet).encode("utf-8")
+        # header = struct.pack(">I", len(quit_json))
+        # s.sendall(header + quit_json)
         s.close()
-        quit()
+        break
+
     elif command[0:8] == "\message":
-        message = f"{command[14:]}"
-        recv = f"{command[9:14]}"
+
+        parsed_message = command.split()
+
+        recv = parsed_message[1]
+        message = " ".join(parsed_message[2:])
+
         private_packet = {
             "type": "private_chat",
             "nick": f"{nick}",
@@ -80,14 +92,16 @@ while True:
             "message": f"{message}",
         }
         private_json = json.dumps(private_packet).encode("utf-8")
-        header = struct.pack(">I", len(chat_json))
+        header = struct.pack(">I", len(private_json))
         s.sendall(header + private_json)
 
-    chat_packet = {"type": "chat", "nick": f"{nick}", "message": f"{command}"}
-    chat_json = json.dumps(chat_packet).encode("utf-8")
-    header = struct.pack(">I", len(chat_json))
+        continue
+    else:
+        chat_packet = {"type": "chat", "nick": f"{nick}", "message": f"{command}"}
+        chat_json = json.dumps(chat_packet).encode("utf-8")
+        header = struct.pack(">I", len(chat_json))
 
-    s.sendall(header + chat_json)
+        s.sendall(header + chat_json)
 
     # print_message(f">>> {command}")
 
